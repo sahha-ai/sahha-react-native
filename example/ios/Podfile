@@ -37,6 +37,18 @@ target 'SahhaReactNativeExample' do
       # :ccache_enabled => true
     )
 
+    # Xcode 27 rejects pod targets that deploy below iOS 15.0. Some pods
+    # (RNCAsyncStorage, and the resource-bundle targets that inherit from
+    # them) still declare 13.4, so raise every pod target to the app's own
+    # minimum.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        if build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < min_ios_version_supported.to_f
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
+
     # Xcode 26 / new clang rejects fmt 11.0.2's consteval format-string checks
     # ("call to consteval function ... is not a constant expression"). fmt's
     # base.h sets FMT_USE_CONSTEVAL with no #ifndef guard, so a -D flag is
